@@ -4,7 +4,8 @@
 
 package br.com.drgestao;
 
-import javax.swing.JFrame;
+import br.com.drgestao.view.TelaLogin;
+import com.formdev.flatlaf.FlatLightLaf;
 import javax.swing.SwingUtilities;
 
 /**
@@ -14,12 +15,7 @@ import javax.swing.SwingUtilities;
 public class DrGestao {
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame janela = new JFrame("DR Gestão");
-            janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            janela.setSize(1366, 768);
-            janela.setLocationRelativeTo(null);
-            janela.setVisible(true);
-        });
+        FlatLightLaf.setup();
+        SwingUtilities.invokeLater(() -> new TelaLogin().setVisible(true));
     }
 }
