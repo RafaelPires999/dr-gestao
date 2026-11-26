@@ -42,7 +42,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         emConstrucao("estoque", "Estoque");
         emConstrucao("relatorios", "Relatórios");
         emConstrucao("backup", "Backup");
-        emConstrucao("usuarios", "Usuários");
+        pnlConteudo.add(new PainelUsuarios(), "usuarios");
         emConstrucao("log", "Log de operações");
         emConstrucao("implantacao", "Implantação inicial");
         emConstrucao("config", "Configurações");
@@ -89,6 +89,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         menu = new br.com.drgestao.view.PainelMenu();
         pnlConteudo = new javax.swing.JPanel();
         painelInicio1 = new br.com.drgestao.view.PainelInicio();
+        painelUsuarios1 = new br.com.drgestao.view.PainelUsuarios();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("DR Gestão");
@@ -98,6 +99,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         pnlConteudo.setBackground(new java.awt.Color(243, 241, 236));
         pnlConteudo.setLayout(new java.awt.CardLayout());
         pnlConteudo.add(painelInicio1, "inicio");
+        pnlConteudo.add(painelUsuarios1, "usuarios");
 
         getContentPane().add(pnlConteudo, java.awt.BorderLayout.CENTER);
 
@@ -107,6 +109,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private br.com.drgestao.view.PainelMenu menu;
     private br.com.drgestao.view.PainelInicio painelInicio1;
+    private br.com.drgestao.view.PainelUsuarios painelUsuarios1;
     private javax.swing.JPanel pnlConteudo;
     // End of variables declaration//GEN-END:variables
 }
