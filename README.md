@@ -6,13 +6,27 @@ Sistema desktop de gestão para a **DR Conveniência** (Iacri – SP), desenvolv
 
 ## Objetivo
 
-Substituir os controles feitos em papel na conveniência — cadernos de fiado, comandas de mesa e anotações de estoque — por um sistema único, instalado no computador do caixa e usado pelos operadores Danilo e Rodrigo. O sistema funciona para **controle de vendas**, emitindo comprovante não fiscal, e está preparado para receber a emissão de NFC-e como módulo opcional.
+Substituir os controles feitos em papel na conveniência — cadernos de fiado, comandas de mesa e anotações de estoque — por um sistema único, instalado no computador do caixa e usado pelos operadores Danilo e Rodrigo. O foco é o **controle de vendas**, com comprovante não fiscal; a emissão de NFC-e está prevista como módulo opcional.
+
+## Situação atual
+
+**Já funciona:**
+
+- Login com senha protegida por hash (BCrypt) e saída do sistema
+- Tela principal com menu lateral
+- Cadastro de usuários e troca de senha
+- Registro das operações e tela de consulta do log
+- Script completo do banco de dados
+
+**Próximas etapas:** os demais módulos da tabela abaixo. Os botões deles (menos o Fiscal) já aparecem no menu, mas as telas ainda não foram feitas.
 
 ## Módulos do sistema
 
+Visão completa do que o sistema terá na versão final:
+
 | Módulo | O que faz |
 |---|---|
-| **Acesso e segurança** | Login com senha criptografada, log de operações e tela de configuração |
+| **Acesso e segurança** | Login com senha protegida por hash, usuários, log de operações e tela de configuração |
 | **Cadastros** | Produtos (com código de barras e cálculo automático da margem de lucro), categorias, fornecedores (CNPJ validado) e clientes (CPF validado) |
 | **Estoque** | Entrada de mercadorias por fornecedor, baixa automática nas vendas e comandas, alerta de estoque mínimo |
 | **Fiado** | Conta digital por cliente, limite de crédito, extrato, pagamentos e alerta de inadimplência (30 dias), com bloqueio de novas vendas a prazo |
@@ -36,12 +50,13 @@ Substituir os controles feitos em papel na conveniência — cadernos de fiado, 
 | Item | Tecnologia |
 |---|---|
 | Linguagem | Java 21 |
-| Interface | Swing |
+| Interface | Swing, com o tema FlatLaf |
 | Build e dependências | Maven |
 | IDE | Apache NetBeans |
 | Banco de dados | Microsoft SQL Server (JDBC) |
-| Testes | JUnit |
-| Periféricos | Leitor de código de barras e impressora térmica 80 mm |
+| Senhas | jBCrypt |
+| Testes | JUnit 5 |
+| Periféricos | Leitor de código de barras e impressora térmica de 58 ou 80 mm |
 | Sistema operacional | Windows |
 
 ### Estrutura do código
@@ -49,13 +64,15 @@ Substituir os controles feitos em papel na conveniência — cadernos de fiado, 
 ```
 src/main/java/br/com/drgestao/
 ├── DrGestao.java   # classe principal
-├── model/          # entidades (Produto, Cliente, Venda, Comanda...)
+├── model/          # entidades (Usuario, LogOperacao...)
 ├── dao/            # acesso ao banco de dados
-├── service/        # regras de negócio (estoque, fiado, margem...)
+├── service/        # regras de negócio (autenticação, usuários, log...)
 ├── view/           # telas Swing
-├── util/           # validação de CPF/CNPJ, formatação...
-└── config/         # configuração e conexão com o banco
+├── util/           # dinheiro, senha, sessão...
+└── config/         # conexão com o banco
 ```
+
+Os scripts do banco ficam em `database/` e os testes em `src/test/java/`.
 
 ## Como rodar
 
@@ -71,10 +88,20 @@ src/main/java/br/com/drgestao/
    ```
    git clone https://github.com/RafaelPires999/dr-gestao.git
    ```
-2. No SQL Server, crie o banco executando o script da pasta `database/`.
-3. Copie o arquivo `db.properties.example` para `db.properties` e preencha a URL, o usuário e a senha do banco. Esse arquivo não é enviado ao GitHub.
-4. No NetBeans, abra a pasta do projeto em **File → Open Project**.
-5. Execute com **F6** (Run).
+2. No SQL Server, execute os scripts da pasta `database/`, nesta ordem:
+   1. `schema.sql`: cria o banco `drgestao` e as tabelas
+   2. `dados_iniciais.sql`: grava a configuração inicial e as formas de pagamento
+3. Ainda no SQL Server, crie um login para o sistema (por exemplo, `drgestao_app`) com permissão de leitura e gravação no banco `drgestao`. O servidor precisa aceitar autenticação do SQL Server e conexões TCP/IP na porta 1433.
+4. Na raiz do projeto, copie o arquivo `db.properties.example.properties` com o nome `db.properties` e preencha:
+   ```properties
+   db.url=jdbc:sqlserver://localhost:1433;databaseName=drgestao;encrypt=true;trustServerCertificate=true
+   db.usuario=drgestao_app
+   db.senha=sua-senha
+   ```
+   O `db.properties` não é enviado ao GitHub. Se existir um em `C:\ProgramData\DRGestao\`, o sistema usa esse no lugar do que está na raiz.
+5. No NetBeans, abra a pasta do projeto em **File → Open Project**.
+6. Para cadastrar os primeiros usuários, abra a classe `CriarUsuariosIniciais` (pacote `util`) e execute com **Shift+F6** (Run File). Ela pede os dados de um proprietário e de um operador; a senha precisa ter no mínimo 6 caracteres.
+7. Execute o sistema com **F6** (Run) e entre com um dos usuários cadastrados.
 
 Na versão final, o sistema será distribuído como instalador para Windows, sem precisar do NetBeans.
 
