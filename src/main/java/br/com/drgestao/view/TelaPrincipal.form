@@ -62,6 +62,13 @@
             </Constraint>
           </Constraints>
         </Component>
+        <Component class="br.com.drgestao.view.PainelLog" name="painelLog1">
+          <Constraints>
+            <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignCardLayout" value="org.netbeans.modules.form.compat2.layouts.DesignCardLayout$CardConstraintsDescription">
+              <CardConstraints cardName="log"/>
+            </Constraint>
+          </Constraints>
+        </Component>
       </SubComponents>
     </Container>
   </SubComponents>

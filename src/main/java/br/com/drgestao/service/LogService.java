@@ -10,7 +10,10 @@ import br.com.drgestao.model.LogOperacao;
 import br.com.drgestao.util.Sessao;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 /**
  *
  * @author rafa_
@@ -46,5 +49,18 @@ public class LogService {
         } catch(SQLException e){
             System.out.println("Falha ao gravar log: " + e.getMessage());
         }
+    }
+    
+    private final Map<String, List<String>> grupos = Map.of(
+            "Acesso", List.of(TipoOperacao.ACESSO.getTexto()),
+            "Cadastro", List.of(TipoOperacao.CADASTRO.getTexto()),
+            "Vendas", List.of(TipoOperacao.COMANDA.getTexto()),
+            "Cancelamento", List.of(TipoOperacao.CANCELAMENTO.getTexto()),
+            "Caixa", List.of(TipoOperacao.SANGRIA.getTexto(), TipoOperacao.SUPRIMENTO.getTexto())
+    );
+
+    public List<LogOperacao> consultar(LocalDate data, Integer idUsuario, String grupo) throws SQLException {
+        List<String> operacoes = grupos.get(grupo);
+        return dao.consultar(data, idUsuario, operacoes);
     }
 }
